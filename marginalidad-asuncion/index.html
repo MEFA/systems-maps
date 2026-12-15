@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿A quién le servís? Mapa en movimiento</title>
+<meta name="claude:search" content="Interactive causal loop map in Spanish that animates a reinforcing loop and a balancing loop about urban marginality, next to the source tweet with its phrases color-coded to the map's variables. A step-by-step story mode walks through framing, variables, each loop, reflection and a leverage point while nodes grow and shrink and arrows flow. Similar to a system dynamics or LOOPY-style explorable explanation with a time chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120f0d);--ink:light-dark(#16120f,#f1ece6);--mut:light-dark(#5f5750,#b3aaa1);--line:light-dark(#e6e0da,#2e2824);--band:light-dark(#f6f1ec,#1c1714);--causa:#8a8178;--pers:#e0592a;--inter:#d99a12;--poder:#5b4bc4;--lev:#1f9e89;--neg:#d23a1f;--hc:light-dark(#efece8,#3a3430);--hp:light-dark(#fbe3d8,#4a2416);--hi:light-dark(#fbeccb,#47360f);--hpo:light-dark(#e6e2fb,#2c2650);--hl:light-dark(#d6f1ea,#123a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 8px}
+header h1{font-size:clamp(34px,6vw,52px)}
+header p{margin:8px 0 0;color:var(--mut);max-width:70ch}
+</style>
+<header class="wrap">
+<h1>¿A quién le servís?</h1>
+<p>El tweet de Mauri Maluff sobre la marginalidad en Asunción, convertido en un mapa que se mueve. Seguí la historia paso a paso, o empujá el sistema vos y mirá qué crece, qué decae y qué se mantiene.</p>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start;padding:14px 0 24px}
+@media(max-width:960px){.stage{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;height:auto;display:block;background:var(--band);border-radius:16px}
+#map text{fill:var(--ink);font-size:15px}
+#map .lbl{font-size:14px;font-weight:600}
+#map .num{font-size:15px;font-weight:600;paint-order:stroke;stroke:var(--band);stroke-width:4px}
+#map .loop{font-family:"Sofia Sans Condensed";font-weight:800;font-size:30px}
+#map .lsub{font-size:13px;fill:var(--mut)}
+#map .node{cursor:pointer}
+#map .node:focus-visible circle.ring{stroke-width:6}
+#map .dim{opacity:.13}
+#map g,#map path,#map text{transition:opacity .4s}
+#map .hot circle.ring{stroke-width:6}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ctls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:700px){.ctls{grid-template-columns:minmax(0,1fr)}}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.ctl input{width:100%;height:32px;accent-color:var(--pers)}
+.ctl small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns button,.nav button{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,.ctl input:focus-visible,.ph:focus-visible{outline:3px solid var(--pers);outline-offset:2px}
+.status{font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;background:var(--band);margin:12px 0 0}
+</style>
+<style>
+.story{border-radius:14px;background:var(--band);overflow:hidden}
+.story .bar{height:10px;background:var(--sc,#2d9bf0);transition:background .4s}
+.story .in{padding:14px 16px 16px}
+.story .k{font-size:13px;color:var(--mut);font-weight:600}
+.story h3{font-size:28px;margin:2px 0 8px}
+.story p{margin:0 0 12px;font-size:15px}
+.nav{display:flex;gap:8px;align-items:center}
+.nav .dots{flex:1;display:flex;gap:5px;justify-content:center}
+.nav .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.nav .dots i.on{background:var(--ink)}
+.tweet{margin-top:18px}
+.tweet h3{font-size:22px;margin-bottom:6px}
+.tweet .src{font-size:13px;color:var(--mut);margin:0 0 8px}
+.tw{font-size:15px;line-height:1.85}
+.ph{padding:1px 3px;border-radius:4px;cursor:pointer;transition:outline .15s,background .3s}
+.ph.causa{background:var(--hc)}.ph.pers{background:var(--hp)}.ph.inter{background:var(--hi)}.ph.poder{background:var(--hpo)}.ph.lev{background:var(--hl)}
+.ph.b1{background:none;border-bottom:3px double var(--inter);font-weight:600}
+.ph.on{outline:2px solid var(--ink);outline-offset:1px}
+.tw.focus .ph:not(.on){background:none;border-bottom-color:transparent}
+.tip{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+<section class="wrap stage">
+<div>
+<svg id="map" viewBox="0 0 1000 750" role="img" aria-label="Mapa causal animado con el bucle reforzador R1 y el bucle balanceador B1"></svg>
+<div class="legend">
+<span><i style="background:var(--causa)"></i>Causa de origen</span>
+<span><i style="background:var(--pers)"></i>Personas afectadas</span>
+<span><i style="background:var(--inter)"></i>El intercambio</span>
+<span><i style="background:var(--poder)"></i>El poder</span>
+<span><i style="background:var(--lev)"></i>Palanca: información</span>
+<span>Flecha roja = efecto opuesto (−)</span>
+</div>
+<p class="status" id="status" aria-live="polite">Cargando…</p>
+<div class="btns">
+<button id="play" class="main">Pausar</button>
+<button id="reset">Reiniciar</button>
+<button id="reg">Una familia regulariza su tierra</button>
+<button id="mig">Ola de migración del campo</button>
+</div>
+<div class="ctls">
+<div class="ctl"><label for="sTie">Concentración de tierras <span id="oTie"></span></label><input type="range" id="sTie" min="0" max="100" value="70"><small>La causa de origen, que viene de afuera del bucle.</small></div>
+<div class="ctl"><label for="sMet">Meta oculta: votos necesarios <span id="oMet"></span></label><input type="range" id="sMet" min="30" max="90" value="62"><small>El nivel que B1 defiende.</small></div>
+<div class="ctl"><label for="sLev">Preguntas en la sociedad <span id="oLev"></span></label><input type="range" id="sLev" min="0" max="80" value="0"><small>La palanca: información y gente que se pregunta.</small></div>
+</div>
+</div>
+<aside>
+<div class="story" id="story">
+<div class="bar"></div>
+<div class="in">
+<div class="k" id="sk"></div>
+<h3 id="st"></h3>
+<p id="sp"></p>
+<div class="nav"><button id="prev" aria-label="Paso anterior">Anterior</button><span class="dots" id="dots"></span><button id="next" class="main">Siguiente</button></div>
+</div>
+</div>
+<div class="tweet">
+<h3>El tweet, variable por variable</h3>
+<p class="src">Mauri Maluff, citado con su permiso.</p>
+<div class="tw" id="tw">Es cierto que a toda la ciudad le afecta que el 20% de la población viva en la <span class="ph pers" data-n="pre">marginalidad</span>. ¿Es culpa de ellos, en su mayoría <span class="ph pers" data-n="cam">expulsados del campo</span>, que nuestro país haya vivido un proceso acelerado de <span class="ph causa" data-n="tie">concentración de la tenencia de tierras en pocas manos</span>, que obligó a la población campesina a <span class="ph pers" data-n="cam">venir en masa a las ciudades</span>? ¿Ellos son los que se hicieron con millones de hectáreas de <span class="ph poder" data-n="cor">tierras malhabidas del estado</span>? Todas las demás ciudades de América Latina vivieron en mayor o menor grado el mismo proceso, décadas antes que Asunción. Sabiendo esto, ¿es culpa de ellos que <span class="ph poder" data-n="int">nuestra ciudad no se haya preparado</span> en lo más mínimo para la migración masiva del campo a la ciudad? En las décadas que tuvimos de por medio, la ciudad <span class="ph poder" data-n="int">tuvo muchas oportunidades de regularizar</span> la situación. En vez de eso, <span class="ph poder" data-n="per">gobierno tras gobierno</span> les <span class="ph b1" data-n="b1">mantuvo</span> en la marginalidad, mientras ciertos políticos les proveían <span class="ph inter" data-n="cli">pequeñas "ayudas"</span> <span class="ph inter" data-n="vot">a cambio de sus votos</span> y de <span class="ph b1" data-n="b1">mantenerlos</span> <span class="ph pers" data-n="dep">cautivos en la precariedad</span>. Eso, ¿culpa de quién es? <span class="ph lev" data-n="lev">Si no nos hacemos estas preguntas</span>, terminamos culpando a las víctimas de un <span class="ph poder" data-n="cor">sistema construido intencionalmente</span> para marginalizarlos. Muchos tienen un interés claro en que no nos hagamos estas preguntas. Si vos expresás preocupación por un problema social, y no te preguntás ni por un segundo por sus causas reales, y no sos uno de los <span class="ph poder" data-n="per">dueños de este país</span>, mejor preguntate: <span class="ph lev" data-n="lev">¿a quién le servís?</span></div>
+<p class="tip">Pasá el cursor o tocá una frase para ver su variable. Tocá un nodo para ver sus palabras. Doble subrayado = "mantener", el bucle B1.</p>
+</div>
+</aside>
+</section>
+
+<style>
+.chart{padding:8px 0 28px}
+.chart h2{font-size:clamp(26px,4vw,36px);margin-bottom:4px}
+.chart p{margin:0 0 10px;color:var(--mut)}
+#chart{width:100%;height:240px;display:block;background:var(--band);border-radius:12px}
+#chart text{fill:var(--mut);font-size:12px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.keys i{width:20px;height:3px;display:inline-block}
+</style>
+<section class="wrap chart">
+<h2>Lo que cambia en el tiempo</h2>
+<p>Crecimiento, decaimiento y lo que se mantiene, en la misma línea de tiempo.</p>
+<svg id="chart" aria-label="Gráfico de líneas de precariedad, votos cautivos, ayudas y meta a lo largo del tiempo"></svg>
+<div class="keys">
+<span><i style="background:var(--pers)"></i>Precariedad urbana</span>
+<span><i style="background:var(--inter)"></i>Votos cautivos</span>
+<span><i style="background:var(--poder)"></i>Ayudas (clientelismo)</span>
+<span><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 9px)"></i>Meta oculta</span>
+</div>
+</section>
+
+<style>
+footer{background:var(--ink);color:var(--bg);padding:22px 0 28px;font-size:14px}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<footer>
+<div class="wrap">
+<p>Prototipo v2. Los números son ilustrativos: el modelo muestra la estructura que describe el tweet, no datos medidos.</p>
+<p>Estructura basada en el System Mapping Toolkit de System Mapping Academy (CC BY-SA 4.0).</p>
+</div>
+</footer>
+
+<script>
+{
+const R=44;
+const col={causa:'var(--causa)',pers:'var(--pers)',inter:'var(--inter)',poder:'var(--poder)',lev:'var(--lev)'};
+const N=[
+{id:'tie',l:['Concentración','de tierras'],c:'causa',x:110,y:110},
+{id:'cam',l:['Campesinos','desplazados'],c:'pers',x:110,y:370},
+{id:'pre',l:['Precariedad','urbana'],c:'pers',x:290,y:520,main:1},
+{id:'dep',l:['Dependencia','de ayudas'],c:'pers',x:520,y:580},
+{id:'vot',l:['Votos','cautivos'],c:'inter',x:740,y:440},
+{id:'per',l:['Permanencia','en el poder'],c:'poder',x:740,y:200},
+{id:'cor',l:['Corrupción',''],c:'poder',x:520,y:100},
+{id:'int',l:['Interés en','solucionar'],c:'poder',x:300,y:260},
+{id:'cli',l:['Ayudas','(clientelismo)'],c:'inter',x:690,y:660},
+{id:'bre',l:['Brecha',''],c:'causa',x:905,y:610},
+{id:'met',l:['Meta oculta','(votos necesarios)'],c:'poder',x:915,y:390,dash:1},
+{id:'lev',l:['Preguntas en','la sociedad'],c:'lev',x:300,y:60}
+];
+const L=[['tie','cam',1],['cam','pre',1],['pre','dep',1],['dep','vot',1],['vot','per',1],['per','cor',1],['cor','int',-1],['int','pre',-1],['met','bre',1],['vot','bre',-1],['bre','cli',1],['cli','dep',1],['lev','int',1]];
+const G={R1:['pre','dep','vot','per','cor','int'],B1:['dep','vot','bre','met','cli']};
+const ALL=N.map(n=>n.id);
+const P={tie:70,met:62,lev:0},v={},hist=[];
+let ramp=null,timer=null;
+const C=x=>Math.max(0,Math.min(100,x));
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+function step(a){
+v.tie=P.tie;v.met=P.met;v.lev=P.lev*1.25;
+const g=P.met-v.vot;v.bre=C(50+2*g);
+const T={cam:P.tie,pre:C(50+.5*(v.cam-50)-(v.int-50)),dep:C(50+.7*(v.pre-50)+.6*(v.cli-50)),vot:C(v.dep),per:C(50+1.1*(v.vot-50)),cor:C(50+1.1*(v.per-50)),int:C(50-(v.cor-50)+P.lev),cli:C(50+2*g)};
+for(const k in T)v[k]+=a*(T[k]-v[k]);
+}
+function init(){N.forEach(n=>v[n.id]=50);hist.length=0;for(let i=0;i<3000;i++)step(.05)}
+
+const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+const mk=(t,at,p)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e};
+const defs=mk('defs',{});
+[['p','var(--mut)'],['n','var(--neg)']].forEach(([k,c])=>{const m=mk('marker',{id:'a'+k,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);mk('path',{d:'M1 1L9 5L1 9z',fill:c},m)});
+const lr=[mk('text',{x:520,y:345,'text-anchor':'middle',class:'loop',fill:'var(--pers)'}),mk('text',{x:520,y:372,'text-anchor':'middle',class:'lsub'})];
+lr[0].textContent='R1';lr[1].textContent='No les conviene solucionarlo';
+const lb=[mk('text',{x:790,y:560,'text-anchor':'middle',class:'loop',fill:'var(--inter)'}),mk('text',{x:790,y:584,'text-anchor':'middle',class:'lsub'})];
+lb[0].textContent='B1';lb[1].textContent='Mantener';
+const links=L.map(([f,t,s])=>{
+const a=byId[f],b=byId[t],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+const cx=(a.x+b.x)/2-uy*d*.12,cy=(a.y+b.y)/2+ux*d*.12;
+const s1=Math.hypot(cx-a.x,cy-a.y),s2=Math.hypot(b.x-cx,b.y-cy);
+const x1=a.x+(cx-a.x)/s1*(R+4),y1=a.y+(cy-a.y)/s1*(R+4),x2=b.x-(b.x-cx)/s2*(R+8),y2=b.y-(b.y-cy)/s2*(R+8);
+const c=s<0?'var(--neg)':'var(--mut)';
+const p=mk('path',{d:`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`,fill:'none',stroke:c,'stroke-dasharray':'7 9','marker-end':`url(#a${s<0?'n':'p'})`});
+const mx=.25*x1+.5*cx+.25*x2,my=.25*y1+.5*cy+.25*y2;
+const sg=mk('text',{x:mx-uy*14,y:my+ux*14+5,'text-anchor':'middle',fill:c,'font-weight':700,'font-size':18});sg.textContent=s<0?'−':'+';
+return {p,sg,f,t,off:0};
+});
+const tw=document.getElementById('tw'),phs=[...tw.querySelectorAll('.ph')];
+const nodes=N.map(n=>{
+const g=mk('g',{class:'node',tabindex:0,role:'button','aria-label':n.l.join(' ')});
+mk('circle',{cx:n.x,cy:n.y,r:R,fill:'var(--bg)',stroke:col[n.c],'stroke-width':n.main?5:2,'stroke-dasharray':n.dash?'6 5':'',class:'ring'},g);
+const f=mk('circle',{cx:n.x,cy:n.y,r:10,fill:col[n.c],opacity:.85},g);
+const t=mk('text',{x:n.x,y:n.y+6,'text-anchor':'middle',class:'num'},g);
+n.l.forEach((s,i)=>{if(s)mk('text',{x:n.x,y:n.y+R+20+i*17,'text-anchor':'middle',class:'lbl'},g).textContent=s});
+const pick=()=>{pin=pin===n.id?null:n.id;paint()};
+g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+g.addEventListener('mouseenter',()=>{hov=n.id;paint()});g.addEventListener('mouseleave',()=>{hov=null;paint()});
+return {n,g,f,t};
+});
+
+let storySet=ALL,hov=null,pin=null;
+function paint(){
+const key=hov||pin;
+let set=storySet,on=[];
+if(key){set=key==='b1'?G.B1:[key];on=phs.filter(p=>p.dataset.n===key)}
+nodes.forEach(o=>{o.g.classList.toggle('dim',!set.includes(o.n.id));o.g.classList.toggle('hot',!!key&&set.includes(o.n.id))});
+links.forEach(k=>{const d=!(set.includes(k.f)&&set.includes(k.t))&&!(key&&key!=='b1'&&(k.f===key||k.t===key));k.p.classList.toggle('dim',d);k.sg.classList.toggle('dim',d)});
+const r1=G.R1.every(i=>set.includes(i)),b1=G.B1.every(i=>set.includes(i));
+lr.forEach(e=>e.classList.toggle('dim',!r1));lb.forEach(e=>e.classList.toggle('dim',!b1));
+phs.forEach(p=>p.classList.toggle('on',on.includes(p)));
+tw.classList.toggle('focus',on.length>0);
+}
+phs.forEach(p=>{p.tabIndex=0;const k=p.dataset.n;
+p.addEventListener('mouseenter',()=>{hov=k;paint()});p.addEventListener('mouseleave',()=>{hov=null;paint()});
+p.addEventListener('click',()=>{pin=pin===k?null:k;paint()});
+p.addEventListener('keydown',e=>{if(e.key==='Enter'){pin=pin===k?null:k;paint()}})});
+
+const sliders={};
+const bind=(id,k,o)=>{const s=document.getElementById(id),out=document.getElementById(o);const u=()=>{P[k]=+s.value;out.textContent=s.value};s.addEventListener('input',()=>{ramp=null;u()});u();sliders[k]=s;return s};
+bind('sTie','tie','oTie');bind('sMet','met','oMet');bind('sLev','lev','oLev');
+const setP=(k,x)=>{P[k]=x;sliders[k].value=x;sliders[k].dispatchEvent(new Event('input'))};
+function base(){clearTimeout(timer);ramp=null;setP('tie',70);setP('met',62);setP('lev',0);init()}
+const reg=()=>{v.pre=C(v.pre-30);v.dep=C(v.dep-15)};
+
+const S=[
+{k:'1 · Enmarcar el sistema',c:'#2d9bf0',t:'¿Culpa de quién es?',p:'El 20% de Asunción vive en la marginalidad. Mauri no pregunta cómo ayudar: pregunta por qué. Este mapa muestra solo cómo él lo explica, con sus propias palabras. La variable principal es la precariedad urbana.',set:['pre'],go:base},
+{k:'2 · Explorar el sistema',c:'#12cdd4',t:'Cada variable sale del tweet',p:'Las frases coloreadas del tweet son las variables del mapa. Los colores las agrupan en cuatro temas: la causa de origen, las personas afectadas, el intercambio y el poder. Pasá el cursor por una frase y mirá su nodo.',set:ALL,go:base},
+{k:'3 · Mapear: R1',c:'#414bb2',t:'R1, el motor',p:'Más precariedad trae más dependencia, más votos cautivos, más permanencia en el poder y más corrupción, y menos interés en solucionar. Eso trae todavía más precariedad. Acabamos de subir la meta de votos: mirá cómo el motor hace crecer todo.',set:G.R1.concat(['tie','cam']),go:()=>{base();timer=setTimeout(()=>setP('met',80),900)}},
+{k:'4 · Mapear: B1',c:'#414bb2',t:'B1, mantener',p:'Un bucle balanceador persigue una meta, como un termostato. Ahora una familia regulariza su tierra: la precariedad baja, los votos cautivos quedan debajo de la meta y las ayudas suben hasta que todo vuelve. El tweet lo dice con un verbo: les mantuvo.',set:G.B1.concat(['pre']),go:()=>{base();timer=setTimeout(reg,1200)}},
+{k:'5 · Reflexionar',c:'#f57562',t:'Un motor y un termostato',p:'Juntos, R1 empuja y B1 sostiene. Por eso la marginalidad parece quieta durante décadas: no porque nada pase, sino porque el sistema trabaja para mantenerla. Mauri cierra con la pregunta que queda: ¿a quién le servís?',set:ALL,go:base},
+{k:'6 · Encontrar la palanca',c:'#f7c64b',t:'Una sociedad que se pregunta',p:'Mauri no propone una solución, pero la implica: acceso a la información y gente que se pregunta por las causas. Mirá la palanca subir sola. Al principio B1 compensa con más ayudas; cuando ya no alcanza, R1 corre en reversa y la precariedad decae.',set:['lev','int','pre','dep','vot','per','cor','cli'],go:()=>{base();ramp=60}},
+{k:'Explorá libre',c:'var(--ink)',t:'Ahora probá vos',p:'Todos los controles están abajo del mapa. Reiniciá cuando quieras. Probá combinar: más concentración de tierras con más preguntas en la sociedad. ¿Qué gana?',set:ALL,go:base}
+];
+let si=0;
+const dots=document.getElementById('dots');dots.innerHTML=S.map(()=>'<i></i>').join('');
+function show(i){
+si=i;const s=S[i];
+document.getElementById('story').style.setProperty('--sc',s.c);
+document.getElementById('sk').textContent=s.k+` (${i+1} de ${S.length})`;
+document.getElementById('st').textContent=s.t;document.getElementById('sp').textContent=s.p;
+[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));
+document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;
+storySet=s.set;pin=null;s.go();paint();
+}
+document.getElementById('prev').addEventListener('click',()=>show(si-1));
+document.getElementById('next').addEventListener('click',()=>show(si+1));
+
+const ch=document.getElementById('chart');
+function drawChart(){
+const w=ch.clientWidth,h=240,pad=28;ch.setAttribute('viewBox',`0 0 ${w} ${h}`);ch.innerHTML='';
+const y=val=>h-pad-(val/100)*(h-2*pad),x=i=>pad+(i/399)*(w-2*pad);
+[0,50,100].forEach(g=>{const l=document.createElementNS(NS,'line');l.setAttribute('x1',pad);l.setAttribute('x2',w-pad);l.setAttribute('y1',y(g));l.setAttribute('y2',y(g));l.setAttribute('stroke','var(--line)');ch.appendChild(l);const t=document.createElementNS(NS,'text');t.setAttribute('x',4);t.setAttribute('y',y(g)+4);t.textContent=g;ch.appendChild(t)});
+[['pre','var(--pers)',''],['vot','var(--inter)',''],['cli','var(--poder)',''],['met','var(--ink)','5 4']].forEach(([k,c,da])=>{
+const pl=document.createElementNS(NS,'polyline');pl.setAttribute('points',hist.map((h,i)=>x(i)+','+y(h[k])).join(' '));pl.setAttribute('fill','none');pl.setAttribute('stroke',c);pl.setAttribute('stroke-width',2.5);if(da)pl.setAttribute('stroke-dasharray',da);ch.appendChild(pl)});
+}
+const st=document.getElementById('status');
+function status(){
+if(hist.length<40)return;
+const a=hist[hist.length-40],b=hist[hist.length-1],dp=b.pre-a.pre;
+let m;
+if(b.vot<P.met-8)m='B1 ya no alcanza: las ayudas suben, pero los votos cautivos caen igual. R1 corre en reversa.';
+else if(Math.abs(dp)>1.5)m=dp>0?'R1 en crecimiento: la precariedad sube y se refuerza.':'La precariedad decae.';
+else if(Math.abs(b.vot-P.met)<6)m='B1 mantiene los votos cerca de la meta. El sistema parece quieto, pero está trabajando.';
+else m='El sistema se está acomodando.';
+if(st.textContent!==m)st.textContent=m;
+}
+let run=true,fr=0;
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(){
+if(run){
+if(ramp!==null){const nv=Math.min(ramp,P.lev+.12);P.lev=nv;sliders.lev.value=Math.round(nv);document.getElementById('oLev').textContent=Math.round(nv);if(nv>=ramp)ramp=null}
+step(.035);fr++;if(fr%2===0){hist.push({pre:v.pre,vot:v.vot,cli:v.cli,met:P.met});if(hist.length>400)hist.shift()}}
+nodes.forEach(({n,f,t})=>{const val=v[n.id];f.setAttribute('r',Math.max(3,R*Math.sqrt(val/100)));t.textContent=Math.round(val)});
+if(run&&!rm)links.forEach(k=>{k.off-=.4+v[k.f]/35;k.p.setAttribute('stroke-dashoffset',k.off);k.p.setAttribute('stroke-width',1.2+v[k.f]/30)});
+if(fr%6===0){drawChart();status()}
+requestAnimationFrame(frame);
+}
+document.getElementById('play').addEventListener('click',e=>{run=!run;e.target.textContent=run?'Pausar':'Seguir'});
+document.getElementById('reset').addEventListener('click',base);
+document.getElementById('reg').addEventListener('click',reg);
+document.getElementById('mig').addEventListener('click',()=>{v.cam=C(v.cam+30)});
+new ResizeObserver(drawChart).observe(ch);
+init();show(0);frame();
+}
+</script>
+</body>
+</html>
