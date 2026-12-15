@@ -17,3 +17,4 @@ Mapas causales interactivos de Mati: problemas complejos explicados con bucles q
 ## Créditos
 
 - Tweet de Mauri Maluff, citado con su permiso.
+- Mapa hecho por Mati Ferreira
